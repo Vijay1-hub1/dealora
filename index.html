@@ -1,1 +1,164 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dealora - Discover Great Deals</title>
+<meta name="description" content="Discover useful products, trending deals and great finds at Dealora.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7f7fb;color:#222}
+header{background:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #ddd;position:sticky;top:0;z-index:5}
+.logo{font-size:27px;font-weight:900;color:#7139bd}
+header a{color:#7139bd;text-decoration:none;font-weight:bold}
+.hero{text-align:center;padding:45px 15px 30px;background:linear-gradient(135deg,#eee5ff,#fff)}
+.hero h1{font-size:32px;color:#422078;margin-bottom:10px}
+.hero p{color:#666;margin-bottom:22px}
+.search{max-width:550px;margin:auto;display:flex;background:white;border:1px solid #ddd;border-radius:30px;padding:5px}
+.search input{flex:1;min-width:0;border:0;outline:0;padding:12px;background:transparent;font-size:15px}
+.search button{border:0;background:#7139bd;color:white;border-radius:25px;padding:10px 18px}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:22px 5%;white-space:nowrap}
+.categories button{border:1px solid #ddd;background:white;padding:10px 17px;border-radius:22px;cursor:pointer}
+.categories button.active{background:#7139bd;color:white;border-color:#7139bd}
+.section{padding:10px 5% 35px}
+.section h2{margin-bottom:18px;font-size:23px}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 12px #0000000c}
+.product-image{height:155px;background:#eee5ff;display:flex;align-items:center;justify-content:center;font-size:55px;overflow:hidden}
+.product-image img{width:100%;height:100%;object-fit:cover}
+.details{padding:13px}
+.details h3{font-size:15px;margin-bottom:8px}
+.category{font-size:12px;color:#777;margin-bottom:8px}
+.price{font-size:19px;font-weight:bold;color:#7139bd;margin-bottom:12px}
+.buy{display:block;text-align:center;text-decoration:none;background:#7139bd;color:white;padding:11px;border-radius:8px;font-weight:bold;font-size:13px}
+.buy.disabled{background:#aaa}
+.empty{text-align:center;padding:35px;color:#777;grid-column:1/-1}
+footer{text-align:center;padding:30px 15px;background:#252039;color:white}
+footer a{color:#d8c4ff}
+.disclosure{font-size:12px;color:#bbb;margin-top:12px}
+@media(max-width:700px){.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.product-image{height:135px}.details{padding:10px}.hero h1{font-size:27px}}
+@media(min-width:1000px){.products{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">DEALORA.</div>
+<a href="#products">Explore Deals →</a>
+</header>
+
+<section class="hero">
+<h1>Discover Deals. Shop Smart.</h1>
+<p>Find useful products at prices worth checking out.</p>
+<div class="search">
+<input id="search" type="search" placeholder="Search products...">
+<button onclick="render()">Search</button>
+</div>
+</section>
+
+<nav class="categories" id="categories"></nav>
+
+<section class="section" id="products">
+<h2>Explore Products</h2>
+<div class="products" id="productList"></div>
+</section>
+
+<footer>
+<h2>DEALORA.</h2>
+<p>Discover • Compare • Save</p>
+<p style="margin-top:12px">
+<a id="whatsapp" href="#" target="_blank">Join our WhatsApp Channel</a>
+</p>
+<p class="disclosure">
+Some links on Dealora are affiliate links. We may earn a commission
+if you make a qualifying purchase, at no extra cost to you.
+</p>
+</footer>
+
+<script>
+// ADD OR EDIT YOUR PRODUCTS HERE
+const products = [
+{
+name:"Example Sunscreen",
+category:"Beauty",
+price:"₹299",
+image:"",
+link:""
+},
+{
+name:"Example Earbuds",
+category:"Electronics",
+price:"₹499",
+image:"",
+link:""
+},
+{
+name:"Example T-Shirt",
+category:"Fashion",
+price:"₹249",
+image:"",
+link:""
+},
+{
+name:"Example Kitchen Organizer",
+category:"Home",
+price:"₹199",
+image:"",
+link:""
+}
+];
+
+// ADD YOUR WHATSAPP CHANNEL URL HERE
+document.getElementById("whatsapp").href =
+"https://whatsapp.com/channel/YOUR_CHANNEL_ID";
+
+let selected="All";
+
+function categories(){
+const names=["All",...new Set(products.map(p=>p.category))];
+document.getElementById("categories").innerHTML=names.map(c=>
+`<button class="${selected===c?'active':''}"
+onclick="choose('${c}')">${c}</button>`
+).join("");
+}
+
+function choose(c){
+selected=c;
+categories();
+render();
+}
+
+function render(){
+const query=document.getElementById("search").value.toLowerCase();
+const filtered=products.filter(p=>
+p.name.toLowerCase().includes(query) &&
+(selected==="All"||p.category===selected)
+);
+
+document.getElementById("productList").innerHTML=filtered.length?
+filtered.map(p=>`
+<div class="card">
+<div class="product-image">
+${p.image?`<img src="${p.image}" alt="${p.name}">`:"🛍️"}
+</div>
+<div class="details">
+<h3>${p.name}</h3>
+<div class="category">${p.category}</div>
+<div class="price">${p.price}</div>
+${p.link?
+`<a class="buy" href="${p.link}" target="_blank" rel="nofollow sponsored noopener">Buy Now →</a>`:
+`<span class="buy disabled">Link coming soon</span>`}
+</div>
+</div>`).join("") :
+'<div class="empty">No matching products found.</div>';
+}
+
+document.getElementById("search").addEventListener("input",render);
+categories();
+render();
+</script>
+
+</body>
+  </html>
+  
