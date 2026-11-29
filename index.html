@@ -401,7 +401,11 @@ function renderProducts(items) {
 }
 
 function filterProducts() {
-  const searchTerm = searchInput.value.toLowerCase().trim();
+  const searchTerms = searchInput.value
+    .toLowerCase()
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
 
   const filtered = products.filter(product => {
     const name = String(product.name || "").toLowerCase();
@@ -411,10 +415,11 @@ function filterProducts() {
       ? product.tags.join(" ").toLowerCase()
       : "";
 
-    const matchesSearch =
-      name.includes(searchTerm) ||
-      category.includes(searchTerm) ||
-      tags.includes(searchTerm);
+    const searchableText = `${name} ${category} ${tags}`;
+
+    const matchesSearch = searchTerms.every(term =>
+      searchableText.includes(term)
+    );
 
     const matchesCategory =
       selectedCategory === "All" ||
@@ -424,8 +429,7 @@ function filterProducts() {
   });
 
   renderProducts(filtered);
-}
-
+  }
 searchInput.addEventListener("input", filterProducts);
 
 renderCategories();
