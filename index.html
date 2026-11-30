@@ -394,13 +394,13 @@ function renderProducts(items) {
 
     const validLink = /^https?:\/\//i.test(link);
 
-    const imageHTML = validImage
-      ? `<img class="product-image"
-           src="${safeText(image)}"
-           alt="${name}"
-           loading="lazy"
-           onerror="this.outerHTML='<div class=&quot;image-placeholder&quot;>🛍️</div>'">`
-      : '<div class="image-placeholder">🛍️</div>';
+   const imageHTML = image
+  ? `<img class="product-image"
+       src="${safeText(image)}"
+       alt="${name}"
+       loading="lazy"
+       onerror="this.outerHTML='<div class=&quot;image-placeholder&quot;>🛍️</div>'">`
+  : '<div class="image-placeholder">🛍️</div>';
 
     const buyHTML = validLink
       ? `<a class="buy-btn"
