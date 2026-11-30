@@ -272,8 +272,7 @@ footer p {
 
 const products = [
 
- 
-    {
+  {
     name: "Dr. Sheth's Ceramide & Vitamin C SPF 50+ Sunscreen",
     category: "Beauty & Personal Care",
     subcategory: "Sunscreen",
@@ -281,19 +280,24 @@ const products = [
     image: "images/dr sheths sunscreen.jpg",
     link: "https://myntr.it/DuS8n3l",
     tags: [
-        "dr sheths",
-        "sunscreen",
-        "summer",
-        "summer skincare",
-        "spf 50",
-        "skincare",
-        "vitamin c",
-        "ceramide",
-        "sun protection",
-        "face care",
-        "daily skincare"
+      "dr sheths",
+      "dr sheth",
+      "sunscreen",
+      "summer",
+      "summer skincare",
+      "spf 50",
+      "spf 50+",
+      "skincare",
+      "vitamin c",
+      "ceramide",
+      "sun protection",
+      "face care",
+      "daily skincare",
+      "beauty",
+      "myntra",
+      "outdoor skincare"
     ]
-},
+  },
 
   {
     name: "Example Wireless Earbuds",
@@ -381,21 +385,28 @@ function renderProducts(items) {
     const category = safeText(product.category);
     const price = Number(product.price);
     const validPrice = Number.isFinite(price) && price >= 0;
-    const image = String(product.image || "");
-    const link = String(product.link || "");
+    const image = String(product.image || "").trim();
+    const link = String(product.link || "").trim();
 
-    const validImage = /^https?:\/\//i.test(image);
+    // Supports GitHub images and online image URLs
+    const validImage =
+      /^(https?:\/\/|images\/)[^\s]+$/i.test(image);
+
     const validLink = /^https?:\/\//i.test(link);
 
     const imageHTML = validImage
-      ? `<img class="product-image" src="${safeText(image)}"
-           alt="${name}" loading="lazy"
+      ? `<img class="product-image"
+           src="${safeText(image)}"
+           alt="${name}"
+           loading="lazy"
            onerror="this.outerHTML='<div class=&quot;image-placeholder&quot;>🛍️</div>'">`
       : '<div class="image-placeholder">🛍️</div>';
 
     const buyHTML = validLink
-      ? `<a class="buy-btn" href="${safeText(link)}"
-           target="_blank" rel="noopener sponsored">Buy Now</a>`
+      ? `<a class="buy-btn"
+           href="${safeText(link)}"
+           target="_blank"
+           rel="noopener sponsored">Buy Now</a>`
       : '<span class="buy-btn" style="opacity:.55">Link coming soon</span>';
 
     return `
@@ -424,12 +435,14 @@ function filterProducts() {
   const filtered = products.filter(product => {
     const name = String(product.name || "").toLowerCase();
     const category = String(product.category || "").toLowerCase();
+    const subcategory = String(product.subcategory || "").toLowerCase();
 
     const tags = Array.isArray(product.tags)
       ? product.tags.join(" ").toLowerCase()
       : "";
 
-    const searchableText = `${name} ${category} ${tags}`;
+    const searchableText =
+      `${name} ${category} ${subcategory} ${tags}`;
 
     const matchesSearch = searchTerms.every(term =>
       searchableText.includes(term)
@@ -443,7 +456,8 @@ function filterProducts() {
   });
 
   renderProducts(filtered);
-  }
+}
+
 searchInput.addEventListener("input", filterProducts);
 
 renderCategories();
@@ -452,5 +466,4 @@ renderProducts(products);
 </script>
 
 </body>
-  </html>
-  
+</html>
