@@ -190,17 +190,17 @@ header p {
   grid-column: 1 / -1;
 }
 
-/* PRODUCT DETAILS POPUP */
+/* FULL-PAGE PRODUCT DETAILS */
 
 .modal {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(0,0,0,.65);
-  padding: 15px;
+  background: #f8f7fc;
+  padding: 0;
   overflow-y: auto;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
 }
 
@@ -209,13 +209,70 @@ header p {
 }
 
 .modal-content {
-  background: white;
+  background: #f8f7fc;
   width: 100%;
-  max-width: 750px;
-  border-radius: 16px;
+  max-width: 1120px;
+  min-height: 100vh;
+  border-radius: 0;
   position: relative;
+  padding: 24px clamp(16px, 4vw, 42px) 48px;
+  margin: 0 auto;
+  box-shadow: none;
+}
+
+.details-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 18px;
+  border-bottom: 1px solid #e7e3ef;
+}
+
+.back-button {
+  border: 1px solid #d9d1ec;
+  background: white;
+  color: #5632a4;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.details-brand {
+  color: #7046c7;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.details-panel {
+  background: white;
+  border: 1px solid #eeeaf5;
+  border-radius: 16px;
   padding: 22px;
-  margin: auto;
+  margin-top: 22px;
+  box-shadow: 0 4px 18px rgba(35, 24, 65, .05);
+}
+
+.details-section-title {
+  font-size: 16px;
+  margin: 18px 0 9px;
+}
+
+.feature-list {
+  padding-left: 19px;
+  color: #555064;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.offer-note {
+  background: #f2edfc;
+  color: #5632a4;
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 13px;
+  margin: 10px 0 16px;
 }
 
 .close-modal {
@@ -360,11 +417,25 @@ footer p {
   }
 
   .main-product-image {
-    height: 250px;
+    height: 280px;
+  }
+
+  .thumbnail {
+    width: 58px;
+    height: 58px;
   }
 
   .modal-content {
-    padding: 16px;
+    padding: 14px 12px 30px;
+  }
+
+  .details-panel {
+    padding: 14px;
+    margin-top: 14px;
+  }
+
+  .details-brand {
+    font-size: 13px;
   }
 
   .modal-info h2 {
@@ -406,14 +477,20 @@ footer p {
 
 <div class="products" id="productContainer"></div>
 
-<!-- PRODUCT DETAILS MODAL -->
+<!-- PRODUCT DETAILS PAGE -->
 
 <div class="modal" id="productModal">
   <div class="modal-content">
 
-    <button class="close-modal" id="closeModal"
-      aria-label="Close">&times;</button>
+    <div class="details-topbar">
+      <button class="back-button" id="backToProducts">← Back to Products</button>
+      <div class="details-brand">DEALORA</div>
+    </div>
 
+    <button class="close-modal" id="closeModal"
+      aria-label="Close details">&times;</button>
+
+    <div class="details-panel">
     <div class="modal-layout">
 
       <div class="modal-gallery">
@@ -436,6 +513,13 @@ footer p {
 
         <p class="modal-description" id="modalDescription"></p>
 
+        <div id="modalOffer" class="offer-note" hidden></div>
+
+        <div id="modalHighlightsWrap" hidden>
+          <h3 class="details-section-title">Product Highlights</h3>
+          <ul id="modalHighlights" class="feature-list"></ul>
+        </div>
+
         <div class="tag-list" id="modalTags"></div>
 
         <a
@@ -449,6 +533,7 @@ footer p {
         </a>
       </div>
 
+    </div>
     </div>
   </div>
 </div>
@@ -484,21 +569,14 @@ const products = [
 
   {
     name: "Dr. Sheth's Ceramide & Vitamin C SPF 50+ Sunscreen",
-
     category: "Beauty & Personal Care",
-
     subcategory: "Sunscreen",
-
     price: 424,
-
-    // Add more image paths to this array when uploaded.
-    // The first image is used on the product card.
 
     images: [
       "images/dr sheths sunscreen.jpg"
     ],
 
-    // You can also use a single image property if preferred.
     image: "images/dr sheths sunscreen.jpg",
 
     link: "https://myntr.it/DuS8n3l",
@@ -567,6 +645,7 @@ const categoriesContainer = document.getElementById("categories");
 
 const modal = document.getElementById("productModal");
 const closeModalButton = document.getElementById("closeModal");
+const backToProductsButton = document.getElementById("backToProducts");
 
 let selectedCategory = "All";
 
@@ -579,8 +658,6 @@ function safeText(value) {
     "'": "&#39;"
   })[char]);
 }
-
-// Get all images for a product.
 
 function getProductImages(product) {
   const images = Array.isArray(product.images)
@@ -633,16 +710,11 @@ function renderProducts(items) {
   productContainer.innerHTML = items.map(product => {
 
     const index = products.indexOf(product);
-
     const name = safeText(product.name);
     const category = safeText(product.category);
-
     const price = Number(product.price);
-
     const validPrice = Number.isFinite(price) && price >= 0;
-
     const images = getProductImages(product);
-
     const firstImage = images[0] || "";
 
     const imageHTML = firstImage
@@ -663,9 +735,7 @@ function renderProducts(items) {
         ${imageHTML}
 
         <div class="product-info">
-
           <h3 class="product-name">${name}</h3>
-
           <div class="product-category">${category}</div>
 
           <div class="product-price">
@@ -675,7 +745,6 @@ function renderProducts(items) {
           </div>
 
           <div class="view-btn">View Details</div>
-
         </div>
       </div>
     `;
@@ -707,9 +776,7 @@ function renderProducts(items) {
 function openProductDetails(product) {
 
   const images = getProductImages(product);
-
   const mainImage = document.getElementById("mainProductImage");
-
   const thumbnailList = document.getElementById("thumbnailList");
 
   document.getElementById("modalName").textContent =
@@ -728,13 +795,31 @@ function openProductDetails(product) {
   document.getElementById("modalDescription").textContent =
     product.description || "Product details will be added soon.";
 
+  const offerBox = document.getElementById("modalOffer");
+
+  if (product.offer) {
+    offerBox.textContent = product.offer;
+    offerBox.hidden = false;
+  } else {
+    offerBox.textContent = "";
+    offerBox.hidden = true;
+  }
+
+  const highlightsWrap = document.getElementById("modalHighlightsWrap");
+  const highlightsList = document.getElementById("modalHighlights");
+  const highlights = Array.isArray(product.highlights) ? product.highlights : [];
+
+  highlightsList.innerHTML =
+    highlights.map(item => `<li>${safeText(item)}</li>`).join("");
+
+  highlightsWrap.hidden = highlights.length === 0;
+
   const tags = Array.isArray(product.tags) ? product.tags : [];
 
   document.getElementById("modalTags").innerHTML =
     tags.map(tag => `<span class="tag">${safeText(tag)}</span>`).join("");
 
   const buyButton = document.getElementById("modalBuyButton");
-
   const validLink = /^https?:\/\//i.test(product.link || "");
 
   if (validLink) {
@@ -745,7 +830,7 @@ function openProductDetails(product) {
     buyButton.style.display = "none";
   }
 
-  // MAIN IMAGE
+  // MAIN IMAGE AND THUMBNAILS
 
   if (images.length > 0) {
 
@@ -756,8 +841,6 @@ function openProductDetails(product) {
     mainImage.onerror = function() {
       this.style.display = "none";
     };
-
-    // IMAGE THUMBNAILS
 
     thumbnailList.innerHTML = images.map((image, index) => `
       <img
@@ -796,9 +879,11 @@ function openProductDetails(product) {
 
   modal.classList.add("open");
   document.body.classList.add("modal-open");
+  modal.scrollTop = 0;
+  closeModalButton.focus();
 }
 
-// CLOSE POPUP
+// CLOSE PRODUCT DETAILS
 
 function closeProductDetails() {
   modal.classList.remove("open");
@@ -806,6 +891,7 @@ function closeProductDetails() {
 }
 
 closeModalButton.addEventListener("click", closeProductDetails);
+backToProductsButton.addEventListener("click", closeProductDetails);
 
 modal.addEventListener("click", event => {
   if (event.target === modal) {
@@ -832,9 +918,7 @@ function filterProducts() {
   const filtered = products.filter(product => {
 
     const name = String(product.name || "").toLowerCase();
-
     const category = String(product.category || "").toLowerCase();
-
     const subcategory = String(product.subcategory || "").toLowerCase();
 
     const tags = Array.isArray(product.tags)
