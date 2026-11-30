@@ -19,6 +19,10 @@ body {
   color: #24213a;
 }
 
+body.modal-open {
+  overflow: hidden;
+}
+
 header {
   background: #7046c7;
   color: white;
@@ -116,18 +120,25 @@ header p {
   box-shadow: 0 3px 12px rgba(0,0,0,0.07);
   display: flex;
   flex-direction: column;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.12);
 }
 
 .product-image {
   width: 100%;
-  height: 175px;
+  height: 190px;
   object-fit: contain;
   background: #f1eff7;
   padding: 10px;
 }
 
 .image-placeholder {
-  height: 175px;
+  height: 190px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -160,21 +171,16 @@ header p {
   margin-bottom: 12px;
 }
 
-.buy-btn {
+.view-btn {
   display: block;
   text-align: center;
-  text-decoration: none;
-  background: #7046c7;
-  color: white;
-  padding: 11px;
+  background: #eee9fa;
+  color: #7046c7;
+  padding: 10px;
   border-radius: 8px;
   font-weight: bold;
-  font-size: 14px;
+  font-size: 13px;
   margin-top: auto;
-}
-
-.buy-btn:hover {
-  background: #5632a4;
 }
 
 .no-products {
@@ -182,6 +188,144 @@ header p {
   padding: 35px 15px;
   color: #777;
   grid-column: 1 / -1;
+}
+
+/* PRODUCT DETAILS POPUP */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0,0,0,.65);
+  padding: 15px;
+  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-content {
+  background: white;
+  width: 100%;
+  max-width: 750px;
+  border-radius: 16px;
+  position: relative;
+  padding: 22px;
+  margin: auto;
+}
+
+.close-modal {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  border: none;
+  background: #eee;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  font-size: 23px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.modal-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-top: 22px;
+}
+
+.main-product-image {
+  width: 100%;
+  height: 320px;
+  object-fit: contain;
+  background: #f5f3fa;
+  border-radius: 12px;
+}
+
+.thumbnail-list {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  margin-top: 12px;
+  padding-bottom: 5px;
+}
+
+.thumbnail {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  background: #f1eff7;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.thumbnail.active {
+  border-color: #7046c7;
+}
+
+.modal-info h2 {
+  font-size: 21px;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.modal-category {
+  color: #7046c7;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.modal-price {
+  font-size: 25px;
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+
+.modal-description {
+  font-size: 14px;
+  color: #686477;
+  line-height: 1.6;
+  margin-bottom: 15px;
+  white-space: pre-line;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0 20px;
+}
+
+.tag {
+  background: #f0ebfa;
+  color: #7046c7;
+  padding: 7px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.buy-btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  background: #7046c7;
+  color: white;
+  padding: 13px;
+  border-radius: 9px;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.buy-btn:hover {
+  background: #5632a4;
 }
 
 footer {
@@ -207,6 +351,25 @@ footer p {
   font-size: 12px;
   color: #ccc;
   margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .modal-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .main-product-image {
+    height: 250px;
+  }
+
+  .modal-content {
+    padding: 16px;
+  }
+
+  .modal-info h2 {
+    font-size: 19px;
+  }
 }
 
 @media (min-width: 700px) {
@@ -243,6 +406,53 @@ footer p {
 
 <div class="products" id="productContainer"></div>
 
+<!-- PRODUCT DETAILS MODAL -->
+
+<div class="modal" id="productModal">
+  <div class="modal-content">
+
+    <button class="close-modal" id="closeModal"
+      aria-label="Close">&times;</button>
+
+    <div class="modal-layout">
+
+      <div class="modal-gallery">
+        <img
+          id="mainProductImage"
+          class="main-product-image"
+          src=""
+          alt="Product image"
+        >
+
+        <div class="thumbnail-list" id="thumbnailList"></div>
+      </div>
+
+      <div class="modal-info">
+        <h2 id="modalName"></h2>
+
+        <div class="modal-category" id="modalCategory"></div>
+
+        <div class="modal-price" id="modalPrice"></div>
+
+        <p class="modal-description" id="modalDescription"></p>
+
+        <div class="tag-list" id="modalTags"></div>
+
+        <a
+          id="modalBuyButton"
+          class="buy-btn"
+          href="#"
+          target="_blank"
+          rel="noopener sponsored"
+        >
+          Buy Now
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <footer>
   <h2>DEALORA</h2>
   <p>Discover deals across your favourite categories.</p>
@@ -274,11 +484,27 @@ const products = [
 
   {
     name: "Dr. Sheth's Ceramide & Vitamin C SPF 50+ Sunscreen",
+
     category: "Beauty & Personal Care",
+
     subcategory: "Sunscreen",
+
     price: 424,
+
+    // Add more image paths to this array when uploaded.
+    // The first image is used on the product card.
+
+    images: [
+      "images/dr sheths sunscreen.jpg"
+    ],
+
+    // You can also use a single image property if preferred.
     image: "images/dr sheths sunscreen.jpg",
+
     link: "https://myntr.it/DuS8n3l",
+
+    description: "Dr. Sheth's Ceramide & Vitamin C SPF 50+ Sunscreen. Check the retailer listing for complete product details and ingredients.",
+
     tags: [
       "dr sheths",
       "dr sheth",
@@ -303,8 +529,9 @@ const products = [
     name: "Example Wireless Earbuds",
     price: 499,
     category: "Electronics",
+    images: [],
+    description: "Add your product details here.",
     tags: ["earbuds", "bluetooth", "music", "wireless"],
-    image: "",
     link: ""
   },
 
@@ -312,8 +539,9 @@ const products = [
     name: "Example T-Shirt",
     price: 249,
     category: "Fashion",
+    images: [],
+    description: "Add your product details here.",
     tags: ["tshirt", "clothes", "mens fashion", "casual"],
-    image: "",
     link: ""
   },
 
@@ -321,8 +549,9 @@ const products = [
     name: "Example Kitchen Organizer",
     price: 199,
     category: "Home",
+    images: [],
+    description: "Add your product details here.",
     tags: ["kitchen", "organizer", "storage", "home"],
-    image: "",
     link: ""
   }
 
@@ -330,12 +559,14 @@ const products = [
 
 // =====================================
 // WEBSITE FUNCTIONS
-// Do not edit below this line
 // =====================================
 
 const searchInput = document.getElementById("searchInput");
 const productContainer = document.getElementById("productContainer");
 const categoriesContainer = document.getElementById("categories");
+
+const modal = document.getElementById("productModal");
+const closeModalButton = document.getElementById("closeModal");
 
 let selectedCategory = "All";
 
@@ -348,6 +579,22 @@ function safeText(value) {
     "'": "&#39;"
   })[char]);
 }
+
+// Get all images for a product.
+
+function getProductImages(product) {
+  const images = Array.isArray(product.images)
+    ? product.images.filter(Boolean)
+    : [];
+
+  if (images.length === 0 && product.image) {
+    images.push(product.image);
+  }
+
+  return images;
+}
+
+// CATEGORY BUTTONS
 
 function renderCategories() {
   const categories = [
@@ -373,7 +620,10 @@ function renderCategories() {
   });
 }
 
+// PRODUCT CARDS
+
 function renderProducts(items) {
+
   if (items.length === 0) {
     productContainer.innerHTML =
       '<div class="no-products">No products found. Try another search.</div>';
@@ -381,51 +631,198 @@ function renderProducts(items) {
   }
 
   productContainer.innerHTML = items.map(product => {
+
+    const index = products.indexOf(product);
+
     const name = safeText(product.name);
     const category = safeText(product.category);
+
     const price = Number(product.price);
+
     const validPrice = Number.isFinite(price) && price >= 0;
-    const image = String(product.image || "").trim();
-    const link = String(product.link || "").trim();
 
-    // Supports GitHub images and online image URLs
-    const validImage =
-      /^(https?:\/\/|images\/)[^\s]+$/i.test(image);
+    const images = getProductImages(product);
 
-    const validLink = /^https?:\/\//i.test(link);
+    const firstImage = images[0] || "";
 
-   const imageHTML = image
-  ? `<img class="product-image"
-       src="${safeText(image)}"
-       alt="${name}"
-       loading="lazy"
-       onerror="this.outerHTML='<div class=&quot;image-placeholder&quot;>🛍️</div>'">`
-  : '<div class="image-placeholder">🛍️</div>';
-
-    const buyHTML = validLink
-      ? `<a class="buy-btn"
-           href="${safeText(link)}"
-           target="_blank"
-           rel="noopener sponsored">Buy Now</a>`
-      : '<span class="buy-btn" style="opacity:.55">Link coming soon</span>';
+    const imageHTML = firstImage
+      ? `<img class="product-image"
+           src="${safeText(firstImage)}"
+           alt="${name}"
+           loading="lazy"
+           onerror="this.outerHTML='<div class=&quot;image-placeholder&quot;>🛍️</div>'">`
+      : '<div class="image-placeholder">🛍️</div>';
 
     return `
-      <div class="product-card">
+      <div class="product-card"
+           data-index="${index}"
+           role="button"
+           tabindex="0"
+           aria-label="View ${name} details">
+
         ${imageHTML}
+
         <div class="product-info">
+
           <h3 class="product-name">${name}</h3>
+
           <div class="product-category">${category}</div>
+
           <div class="product-price">
-            ${validPrice ? "₹" + price.toLocaleString("en-IN") : "Price unavailable"}
+            ${validPrice
+              ? "₹" + price.toLocaleString("en-IN")
+              : "Price unavailable"}
           </div>
-          ${buyHTML}
+
+          <div class="view-btn">View Details</div>
+
         </div>
       </div>
     `;
+
   }).join("");
+
+  productContainer.querySelectorAll(".product-card").forEach(card => {
+
+    const open = () => {
+      const index = Number(card.dataset.index);
+      openProductDetails(products[index]);
+    };
+
+    card.addEventListener("click", open);
+
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        open();
+      }
+    });
+
+  });
+
 }
 
+// OPEN PRODUCT DETAILS
+
+function openProductDetails(product) {
+
+  const images = getProductImages(product);
+
+  const mainImage = document.getElementById("mainProductImage");
+
+  const thumbnailList = document.getElementById("thumbnailList");
+
+  document.getElementById("modalName").textContent =
+    product.name || "Product";
+
+  document.getElementById("modalCategory").textContent =
+    [product.category, product.subcategory].filter(Boolean).join(" • ");
+
+  const price = Number(product.price);
+
+  document.getElementById("modalPrice").textContent =
+    Number.isFinite(price) && price >= 0
+      ? "₹" + price.toLocaleString("en-IN")
+      : "Price unavailable";
+
+  document.getElementById("modalDescription").textContent =
+    product.description || "Product details will be added soon.";
+
+  const tags = Array.isArray(product.tags) ? product.tags : [];
+
+  document.getElementById("modalTags").innerHTML =
+    tags.map(tag => `<span class="tag">${safeText(tag)}</span>`).join("");
+
+  const buyButton = document.getElementById("modalBuyButton");
+
+  const validLink = /^https?:\/\//i.test(product.link || "");
+
+  if (validLink) {
+    buyButton.href = product.link;
+    buyButton.style.display = "block";
+  } else {
+    buyButton.removeAttribute("href");
+    buyButton.style.display = "none";
+  }
+
+  // MAIN IMAGE
+
+  if (images.length > 0) {
+
+    mainImage.style.display = "block";
+    mainImage.src = images[0];
+    mainImage.alt = product.name || "Product image";
+
+    mainImage.onerror = function() {
+      this.style.display = "none";
+    };
+
+    // IMAGE THUMBNAILS
+
+    thumbnailList.innerHTML = images.map((image, index) => `
+      <img
+        src="${safeText(image)}"
+        class="thumbnail ${index === 0 ? "active" : ""}"
+        data-image-index="${index}"
+        alt="Product image ${index + 1}"
+      >
+    `).join("");
+
+    thumbnailList.querySelectorAll(".thumbnail").forEach(thumb => {
+
+      thumb.addEventListener("click", () => {
+
+        const imageIndex = Number(thumb.dataset.imageIndex);
+
+        mainImage.src = images[imageIndex];
+        mainImage.style.display = "block";
+
+        thumbnailList.querySelectorAll(".thumbnail").forEach(item => {
+          item.classList.remove("active");
+        });
+
+        thumb.classList.add("active");
+
+      });
+
+    });
+
+  } else {
+
+    mainImage.style.display = "none";
+    thumbnailList.innerHTML = '<p>No product images available.</p>';
+
+  }
+
+  modal.classList.add("open");
+  document.body.classList.add("modal-open");
+}
+
+// CLOSE POPUP
+
+function closeProductDetails() {
+  modal.classList.remove("open");
+  document.body.classList.remove("modal-open");
+}
+
+closeModalButton.addEventListener("click", closeProductDetails);
+
+modal.addEventListener("click", event => {
+  if (event.target === modal) {
+    closeProductDetails();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && modal.classList.contains("open")) {
+    closeProductDetails();
+  }
+});
+
+// SEARCH SYSTEM
+
 function filterProducts() {
+
   const searchTerms = searchInput.value
     .toLowerCase()
     .trim()
@@ -433,8 +830,11 @@ function filterProducts() {
     .filter(Boolean);
 
   const filtered = products.filter(product => {
+
     const name = String(product.name || "").toLowerCase();
+
     const category = String(product.category || "").toLowerCase();
+
     const subcategory = String(product.subcategory || "").toLowerCase();
 
     const tags = Array.isArray(product.tags)
@@ -453,10 +853,13 @@ function filterProducts() {
       category === selectedCategory.toLowerCase();
 
     return matchesSearch && matchesCategory;
+
   });
 
   renderProducts(filtered);
 }
+
+// INITIALIZE WEBSITE
 
 searchInput.addEventListener("input", filterProducts);
 
