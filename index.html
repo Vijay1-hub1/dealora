@@ -368,6 +368,57 @@ header p {
   font-size: 11px;
 }
 
+/* QUANTITY SELECTOR */
+
+.quantity-section {
+  margin: 18px 0;
+}
+
+.quantity-label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 9px;
+}
+
+.quantity-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d9d1ec;
+  border-radius: 9px;
+  overflow: hidden;
+  background: white;
+}
+
+.quantity-control button {
+  width: 42px;
+  height: 40px;
+  border: none;
+  background: #eee9fa;
+  color: #5632a4;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.quantity-control button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.quantity-control output {
+  min-width: 48px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.quantity-note {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
 .buy-btn {
   display: block;
   width: 100%;
@@ -477,7 +528,7 @@ footer p {
 
 <div class="products" id="productContainer"></div>
 
-<!-- PRODUCT DETAILS PAGE -->
+<!-- PRODUCT DETAILS -->
 
 <div class="modal" id="productModal">
   <div class="modal-content">
@@ -521,6 +572,22 @@ footer p {
         </div>
 
         <div class="tag-list" id="modalTags"></div>
+
+        <div class="quantity-section">
+          <label class="quantity-label" for="quantityValue">Quantity</label>
+
+          <div class="quantity-control">
+            <button type="button" id="decreaseQuantity" aria-label="Decrease quantity">−</button>
+
+            <output id="quantityValue" aria-live="polite">1</output>
+
+            <button type="button" id="increaseQuantity" aria-label="Increase quantity">+</button>
+          </div>
+
+          <p class="quantity-note">
+            Choose your preferred quantity. Confirm the final quantity on the retailer's website.
+          </p>
+        </div>
 
         <a
           id="modalBuyButton"
@@ -569,14 +636,21 @@ const products = [
 
   {
     name: "Dr. Sheth's Ceramide & Vitamin C SPF 50+ Sunscreen",
+
     category: "Beauty & Personal Care",
+
     subcategory: "Sunscreen",
+
     price: 424,
+
+    // Add more image paths to this array when uploaded.
+    // The first image is used on the product card.
 
     images: [
       "images/dr sheths sunscreen.jpg"
     ],
 
+    // You can also use a single image property if preferred.
     image: "images/dr sheths sunscreen.jpg",
 
     link: "https://myntr.it/DuS8n3l",
@@ -647,6 +721,29 @@ const modal = document.getElementById("productModal");
 const closeModalButton = document.getElementById("closeModal");
 const backToProductsButton = document.getElementById("backToProducts");
 
+const quantityValue = document.getElementById("quantityValue");
+const decreaseQuantityButton = document.getElementById("decreaseQuantity");
+const increaseQuantityButton = document.getElementById("increaseQuantity");
+
+let selectedQuantity = 1;
+
+function updateQuantity() {
+  quantityValue.textContent = selectedQuantity;
+  decreaseQuantityButton.disabled = selectedQuantity <= 1;
+}
+
+decreaseQuantityButton.addEventListener("click", () => {
+  if (selectedQuantity > 1) {
+    selectedQuantity--;
+    updateQuantity();
+  }
+});
+
+increaseQuantityButton.addEventListener("click", () => {
+  selectedQuantity++;
+  updateQuantity();
+});
+
 let selectedCategory = "All";
 
 function safeText(value) {
@@ -658,6 +755,8 @@ function safeText(value) {
     "'": "&#39;"
   })[char]);
 }
+
+// GET ALL IMAGES FOR A PRODUCT
 
 function getProductImages(product) {
   const images = Array.isArray(product.images)
@@ -710,11 +809,16 @@ function renderProducts(items) {
   productContainer.innerHTML = items.map(product => {
 
     const index = products.indexOf(product);
+
     const name = safeText(product.name);
     const category = safeText(product.category);
+
     const price = Number(product.price);
+
     const validPrice = Number.isFinite(price) && price >= 0;
+
     const images = getProductImages(product);
+
     const firstImage = images[0] || "";
 
     const imageHTML = firstImage
@@ -735,7 +839,9 @@ function renderProducts(items) {
         ${imageHTML}
 
         <div class="product-info">
+
           <h3 class="product-name">${name}</h3>
+
           <div class="product-category">${category}</div>
 
           <div class="product-price">
@@ -745,6 +851,7 @@ function renderProducts(items) {
           </div>
 
           <div class="view-btn">View Details</div>
+
         </div>
       </div>
     `;
@@ -775,8 +882,13 @@ function renderProducts(items) {
 
 function openProductDetails(product) {
 
+  selectedQuantity = 1;
+  updateQuantity();
+
   const images = getProductImages(product);
+
   const mainImage = document.getElementById("mainProductImage");
+
   const thumbnailList = document.getElementById("thumbnailList");
 
   document.getElementById("modalName").textContent =
@@ -807,7 +919,10 @@ function openProductDetails(product) {
 
   const highlightsWrap = document.getElementById("modalHighlightsWrap");
   const highlightsList = document.getElementById("modalHighlights");
-  const highlights = Array.isArray(product.highlights) ? product.highlights : [];
+
+  const highlights = Array.isArray(product.highlights)
+    ? product.highlights
+    : [];
 
   highlightsList.innerHTML =
     highlights.map(item => `<li>${safeText(item)}</li>`).join("");
@@ -820,6 +935,7 @@ function openProductDetails(product) {
     tags.map(tag => `<span class="tag">${safeText(tag)}</span>`).join("");
 
   const buyButton = document.getElementById("modalBuyButton");
+
   const validLink = /^https?:\/\//i.test(product.link || "");
 
   if (validLink) {
@@ -830,7 +946,7 @@ function openProductDetails(product) {
     buyButton.style.display = "none";
   }
 
-  // MAIN IMAGE AND THUMBNAILS
+  // MAIN IMAGE
 
   if (images.length > 0) {
 
@@ -841,6 +957,8 @@ function openProductDetails(product) {
     mainImage.onerror = function() {
       this.style.display = "none";
     };
+
+    // IMAGE THUMBNAILS
 
     thumbnailList.innerHTML = images.map((image, index) => `
       <img
@@ -918,7 +1036,9 @@ function filterProducts() {
   const filtered = products.filter(product => {
 
     const name = String(product.name || "").toLowerCase();
+
     const category = String(product.category || "").toLowerCase();
+
     const subcategory = String(product.subcategory || "").toLowerCase();
 
     const tags = Array.isArray(product.tags)
