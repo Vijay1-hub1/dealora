@@ -608,8 +608,7 @@ footer p {
 <footer>
   <h2>DEALORA</h2>
   <p>Discover deals across your favourite categories.</p>
-
-  <a
+    <a
     class="whatsapp-btn"
     href="https://whatsapp.com/channel/0029VbEJdbKLSmbg191BvI3T"
     target="_blank"
@@ -635,7 +634,7 @@ footer p {
 const products = [
 
 {
-  
+  {
     name: "San Diego Boxy Waffle",
     category: "Men's Fashion",
     subcategory: "Boxy Fit Waffle T-Shirts",
@@ -973,7 +972,7 @@ const products = [
     "myntra"
   ]
 },
-  
+
 {
   name: "Men's Grey & Black Raglan T-Shirt",
   category: "Men's Fashion",
@@ -1005,7 +1004,7 @@ const products = [
     "myntra"
   ]
 },
-  
+
 {
   name: "Men's Red & Cream Veirdo Raglan T-Shirt",
   category: "Men's Fashion",
@@ -1218,7 +1217,7 @@ const products = [
     "green tshirt",
     "full sleeve tshirt",
     "casual wear",
-    "mens clothing",
+        "mens clothing",
     "trendy tshirt",
     "myntra"
   ]
@@ -1285,7 +1284,7 @@ const products = [
     "myntra"
   ]
 },
-   
+
 {
     name: "Dr. Sheth's Moisturizer",
     category: "Beauty & Personal Care",
@@ -1458,7 +1457,7 @@ const products = [
         "dealora"
     ]
 },
- 
+
 ];
 
 // =====================================
@@ -1503,7 +1502,7 @@ function safeText(value) {
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
-    '"': "&quot;",
+    '"': "&#39;",
     "'": "&#39;"
   })[char]);
 }
